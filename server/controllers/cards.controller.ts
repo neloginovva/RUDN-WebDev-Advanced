@@ -6,15 +6,7 @@ export async function listCards(_req: Request, res: Response) {
 }
 
 export async function addCard(req: Request, res: Response) {
-  const title = req.body?.title;
-
-  if (typeof title !== "string" || title.trim() === "") {
-    return res.status(400).json({
-      error: "Название карточки не может быть пустым"
-    });
-  }
-
-  const newCard = await createCard(title);
+  const newCard = await createCard(req.body.title);
 
   res.status(201).json(newCard);
 }

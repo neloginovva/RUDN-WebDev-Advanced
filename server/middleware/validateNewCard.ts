@@ -1,0 +1,13 @@
+import type { NextFunction, Request, Response } from "express";
+
+export function validateNewCard(req: Request, res: Response, next: NextFunction) {
+  const title = req.body?.title;
+
+  if (typeof title !== "string" || title.trim() === "") {
+    return res.status(400).json({
+      error: "Название карточки не может быть пустым"
+    });
+  }
+
+  next();
+}
