@@ -24,3 +24,13 @@ export async function insertUser(email: string, displayName: string, passwordHas
     throw error;
   }
 }
+
+type UserWithHashRow = UserRow & { password_hash: string };
+
+export async function findByEmailWithHash(email: string): Promise<{ user: User; passwordHash: string } | null> {
+  const { rows: [row] } = await pool.query<UserWithHashRow>(
+    "SELECT id, email, display_name, role, password_hash FROM users WHERE email = $1",
+    [email]
+  );
+  return row ? { user: toUser(row), passwordHash: row.password_hash } : null;
+}
