@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import type { SessionLocals } from "../middleware/requireAuth.ts";
 import { createCard, deleteCard, getCards, setCardCompletion } from "../services/cards.service.ts";
 
 function parseCardId(value: string): number | undefined {
@@ -18,25 +19,27 @@ export async function listCards(req: Request, res: Response) {
   res.json(await getCards(hideDone === "true"));
 }
 
-export async function addCard(req: Request, res: Response) {
-  const newCard = await createCard(req.body.title);
+export async function addCard(req: Request, res: Response<unknown, SessionLocals>) {
+  const newCard = await createCard(req.body.title, res.locals.session.id);
 
   res.status(201).json(newCard);
 }
 
-export async function removeCard(req: Request<{ id: string }>, res: Response) {
+export async function removeCard(req: Request<{ id: string }>, res: Response<unknown, SessionLocals>) {
   const id = parseCardId(req.params.id);
   if (id === undefined) {
     return res.status(400).json({ error: "Некорректный идентификатор карточки" });
   }
 
-  const removed = await deleteCard(id);
-
-  if (!removed) {
+  const result = await deleteCard(id, res.locals.session);
+  if (result === "missing") {
     return res.status(404).json({ error: "Карточка не найдена" });
   }
+  if (result === "forbidden") {
+    return res.status(403).json({ error: "Нет права удалить эту карточку" });
+  }
 
-  res.status(200).json(removed);
+  res.sendStatus(204);
 }
 
 export async function updateCardCompletion(

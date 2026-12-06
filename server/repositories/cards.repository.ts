@@ -31,12 +31,20 @@ export async function insertCard(title: string, ownerId: number): Promise<Card> 
   return toCard(row);
 }
 
-export async function removeCard(id: number): Promise<Card | undefined> {
-  const { rows: [row] } = await pool.query<CardRow>(
-    "DELETE FROM cards WHERE id = $1 RETURNING id, title, is_done, is_urgent",
+export async function findCardOwner(id: number): Promise<number | undefined> {
+  const { rows: [row] } = await pool.query<{ owner_id: number }>(
+    "SELECT owner_id FROM cards WHERE id = $1",
     [id]
   );
-  return row && toCard(row);
+  return row?.owner_id;
+}
+
+export async function removeCard(id: number, ownerId: number): Promise<boolean> {
+  const { rowCount } = await pool.query(
+    "DELETE FROM cards WHERE id = $1 AND owner_id = $2",
+    [id, ownerId]
+  );
+  return rowCount === 1;
 }
 
 export async function updateCompletion(id: number, isDone: boolean): Promise<Card | undefined> {
