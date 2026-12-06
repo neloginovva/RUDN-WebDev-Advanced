@@ -1,46 +1,22 @@
-import type { Card } from "../types/card.ts";
+import { findCardOwner, insertCard, listCards, removeCard, updateCompletion } from "../repositories/cards.repository.ts";
+import type { Session } from "../token.ts";
 
-const cards: Card[] = [
-  {
-    id: "1",
-    title: "Спроектировать структуру доски",
-    isDone: true,
-    isUrgent: false
-  },
-  {
-    id: "2",
-    title: "Подключить доску к серверу",
-    isDone: false,
-    isUrgent: true
-  },
-  {
-    id: "3",
-    title: "Добавить фильтр выполненных карточек",
-    isDone: false,
-    isUrgent: false
-  }
-];
-
-export async function getCards(): Promise<Card[]> {
-  return cards;
+export async function getCards(hideDone: boolean) {
+  return listCards(hideDone);
 }
 
-export async function createCard(title: string): Promise<Card> {
-  const card: Card = {
-    id: String(Date.now()),
-    title: title.trim(),
-    isDone: false,
-    isUrgent: false
-  };
-
-  cards.push(card);
-  return card;
+export async function createCard(title: string, ownerId: number) {
+  return insertCard(title.trim(), ownerId);
 }
 
-export async function deleteCard(id: Card["id"]): Promise<Card | undefined> {
-  const index = cards.findIndex(card => card.id === id);
-  if (index === -1) return undefined;
+export async function deleteCard(id: number, session: Session): Promise<"deleted" | "missing" | "forbidden"> {
+  const ownerId = await findCardOwner(id);
+  if (ownerId === undefined) return "missing";
+  if (ownerId !== session.id && session.role !== "moderator") return "forbidden";
 
-  const [removed] = cards.splice(index, 1);
-  return removed;
+  return await removeCard(id, ownerId) ? "deleted" : "missing";
+}
+
+export async function setCardCompletion(id: number, isDone: boolean) {
+  return updateCompletion(id, isDone);
 }
