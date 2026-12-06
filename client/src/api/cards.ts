@@ -22,3 +22,13 @@ export async function deleteCard(id: string): Promise<void> {
   });
   if (!response.ok) throw new Error("Не удалось удалить карточку");
 }
+
+export async function setCardCompletion(id: Card["id"], isDone: Card["isDone"]): Promise<Card> {
+  const response = await fetch(`/api/cards/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ isDone }),
+  });
+  if (!response.ok) throw new Error("Не удалось изменить отметку выполнения");
+  return response.json();
+}
