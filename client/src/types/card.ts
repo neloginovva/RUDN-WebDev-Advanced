@@ -1,6 +1,1 @@
-export type Card = {
-  id: string;
-  title: string;
-  isDone: boolean;
-  isUrgent?: boolean;
-};
+export type { Card } from "../../../server/types/card.ts";

@@ -1,4 +1,5 @@
 import express, { type ErrorRequestHandler } from "express";
+import type { Card } from "./types/card.ts";
 
 const app = express();
 
@@ -6,7 +7,7 @@ const PORT = 3001;
 
 app.use(express.json());
 
-const cards = [
+const cards: Card[] = [
   {
     id: "1",
     title: "Спроектировать структуру доски",
@@ -40,7 +41,7 @@ app.post("/cards", (req, res) => {
     });
   }
 
-  const newCard = {
+  const newCard: Card = {
     id: String(Date.now()),
     title: title.trim(),
     isDone: false,
