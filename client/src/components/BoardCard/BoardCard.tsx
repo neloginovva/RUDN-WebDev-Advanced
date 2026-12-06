@@ -1,6 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { setCardCompletion } from "../../api/cards";
-import type { Card } from "../../types/card";
 import styles from "./BoardCard.module.css";
 
 type BoardCardProps = {
@@ -14,12 +13,7 @@ export function BoardCard({ title, isDone, id, onDelete }: BoardCardProps) {
   const queryClient = useQueryClient();
   const completionMutation = useMutation({
     mutationFn: (nextValue: boolean) => setCardCompletion(id, nextValue),
-    onSuccess: (updatedCard) => {
-      queryClient.setQueryData<Card[]>(["cards"], (cards) =>
-        cards?.map((card) => card.id === updatedCard.id ? updatedCard : card),
-      );
-      return queryClient.invalidateQueries({ queryKey: ["cards"] });
-    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cards"] }),
     onError: () => {
       alert("Не удалось изменить отметку выполнения");
     },

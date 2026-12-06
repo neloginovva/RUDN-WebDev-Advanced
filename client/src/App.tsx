@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { BoardHeader } from "./components/BoardHeader/BoardHeader";
 import { BoardColumn } from "./components/BoardColumn/BoardColumn";
@@ -6,14 +7,12 @@ import styles from "./App.module.css";
 import { fetchCards } from "./api/cards";
 
 function App() {
-  const { data: cards, isLoading } = useQuery({
-    queryKey: ["cards"],
-    queryFn: fetchCards,
+  const [hideDone, setHideDone] = useState(false);
+  const { data: cards, isLoading, isError } = useQuery({
+    queryKey: ["cards", hideDone],
+    queryFn: ({ signal }) => fetchCards(hideDone, signal),
+    staleTime: 0,
   });
-
-  if (isLoading) {
-    return <div>Загрузка…</div>;
-  }
 
   return (
     <div className={styles.app}>
@@ -23,7 +22,13 @@ function App() {
         <NewCardForm />
 
         <div className={styles.columns}>
-          <BoardColumn cards={cards ?? []} />
+          {isLoading && <div role="status">Загрузка…</div>}
+          {isError && <div role="alert">Не удалось загрузить карточки</div>}
+          <BoardColumn
+            cards={cards ?? []}
+            hideDone={hideDone}
+            onToggleHideDone={() => setHideDone((value) => !value)}
+          />
         </div>
       </main>
     </div>
