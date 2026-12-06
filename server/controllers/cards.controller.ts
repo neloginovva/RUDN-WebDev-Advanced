@@ -8,8 +8,14 @@ function parseCardId(value: string): number | undefined {
   return id >= 1 && id <= 2_147_483_647 && Number.isInteger(id) ? id : undefined;
 }
 
-export async function listCards(_req: Request, res: Response) {
-  res.json(await getCards());
+export async function listCards(req: Request, res: Response) {
+  const { hideDone } = req.query;
+
+  if (hideDone !== undefined && hideDone !== "true" && hideDone !== "false") {
+    return res.status(400).json({ error: "Параметр hideDone должен иметь значение true или false" });
+  }
+
+  res.json(await getCards(hideDone === "true"));
 }
 
 export async function addCard(req: Request, res: Response) {

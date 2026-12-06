@@ -3,8 +3,8 @@ import { insertCard, listCards, removeCard, updateCompletion } from "../reposito
 // Пользователь из seed.sql до появления входа в теме 6.
 const CURRENT_USER_ID = 1;
 
-export async function getCards() {
-  return listCards();
+export async function getCards(hideDone: boolean) {
+  return listCards(hideDone);
 }
 
 export async function createCard(title: string) {
