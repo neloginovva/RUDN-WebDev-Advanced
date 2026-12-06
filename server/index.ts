@@ -29,6 +29,26 @@ app.get("/cards", (req, res) => {
   res.json(cards);
 });
 
+app.delete("/cards/:id", (req, res) => {
+  const id = req.params.id;
+  const index = cards.findIndex(card => card.id === id);
+
+  if (index === -1) {
+    return res.status(404).json({ error: "Карточка не найдена" });
+  }
+
+  const [removed] = cards.splice(index, 1);
+  res.status(200).json(removed);
+});
+
+app.use((req, res) => {
+  res.status(404).json({ error: "Маршрут не найден" });
+});
+
+app.use((err, req, res, next) => {
+  res.status(500).json({ error: "Внутренняя ошибка сервера" });
+});
+
 app.listen(PORT, () => {
   console.log(`Server started at http://localhost:${PORT}`);
 });
