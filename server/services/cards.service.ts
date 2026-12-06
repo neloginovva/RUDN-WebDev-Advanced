@@ -11,10 +11,10 @@ export async function createCard(title: string) {
   return insertCard(title.trim(), CURRENT_USER_ID);
 }
 
-export async function deleteCard(id: string) {
-  return removeCard(Number(id));
+export async function deleteCard(id: number) {
+  return removeCard(id);
 }
 
-export async function setCardCompletion(id: string, isDone: boolean) {
-  return updateCompletion(Number(id), isDone);
+export async function setCardCompletion(id: number, isDone: boolean) {
+  return updateCompletion(id, isDone);
 }
