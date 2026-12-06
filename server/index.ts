@@ -1,8 +1,10 @@
-import express from "express";
+import express, { type ErrorRequestHandler } from "express";
 
 const app = express();
 
 const PORT = 3001;
+
+app.use(express.json());
 
 const cards = [
   {
@@ -29,6 +31,27 @@ app.get("/cards", (req, res) => {
   res.json(cards);
 });
 
+app.post("/cards", (req, res) => {
+  const title = req.body?.title;
+
+  if (typeof title !== "string" || title.trim() === "") {
+    return res.status(400).json({
+      error: "Название карточки не может быть пустым"
+    });
+  }
+
+  const newCard = {
+    id: String(Date.now()),
+    title: title.trim(),
+    isDone: false,
+    isUrgent: false
+  };
+
+  cards.push(newCard);
+
+  res.status(201).json(newCard);
+});
+
 app.delete("/cards/:id", (req, res) => {
   const id = req.params.id;
   const index = cards.findIndex(card => card.id === id);
@@ -45,9 +68,10 @@ app.use((req, res) => {
   res.status(404).json({ error: "Маршрут не найден" });
 });
 
-app.use((err, req, res, next) => {
+const handleError: ErrorRequestHandler = (_error, _request, res, _next) => {
   res.status(500).json({ error: "Внутренняя ошибка сервера" });
-});
+};
+app.use(handleError);
 
 app.listen(PORT, () => {
   console.log(`Server started at http://localhost:${PORT}`);
