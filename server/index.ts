@@ -1,5 +1,5 @@
 import express, { type ErrorRequestHandler } from "express";
-import type { Card } from "./types/card.ts";
+import { createCard, deleteCard, getCards } from "./services/cards.service.ts";
 
 const app = express();
 
@@ -7,32 +7,11 @@ const PORT = 3001;
 
 app.use(express.json());
 
-const cards: Card[] = [
-  {
-    id: "1",
-    title: "Спроектировать структуру доски",
-    isDone: true,
-    isUrgent: false
-  },
-  {
-    id: "2",
-    title: "Подключить доску к серверу",
-    isDone: false,
-    isUrgent: true
-  },
-  {
-    id: "3",
-    title: "Добавить фильтр выполненных карточек",
-    isDone: false,
-    isUrgent: false
-  }
-];
-
-app.get("/cards", (req, res) => {
-  res.json(cards);
+app.get("/cards", async (_req, res) => {
+  res.json(await getCards());
 });
 
-app.post("/cards", (req, res) => {
+app.post("/cards", async (req, res) => {
   const title = req.body?.title;
 
   if (typeof title !== "string" || title.trim() === "") {
@@ -41,27 +20,18 @@ app.post("/cards", (req, res) => {
     });
   }
 
-  const newCard: Card = {
-    id: String(Date.now()),
-    title: title.trim(),
-    isDone: false,
-    isUrgent: false
-  };
-
-  cards.push(newCard);
+  const newCard = await createCard(title);
 
   res.status(201).json(newCard);
 });
 
-app.delete("/cards/:id", (req, res) => {
-  const id = req.params.id;
-  const index = cards.findIndex(card => card.id === id);
+app.delete("/cards/:id", async (req, res) => {
+  const removed = await deleteCard(req.params.id);
 
-  if (index === -1) {
+  if (!removed) {
     return res.status(404).json({ error: "Карточка не найдена" });
   }
 
-  const [removed] = cards.splice(index, 1);
   res.status(200).json(removed);
 });
 
