@@ -1,7 +1,8 @@
 import type { Card } from "../types/card";
 
-export async function fetchCards(): Promise<Card[]> {
-  const response = await fetch("/api/cards");
+export async function fetchCards(hideDone: boolean, signal?: AbortSignal): Promise<Card[]> {
+  const path = hideDone ? "/api/cards?hideDone=true" : "/api/cards";
+  const response = await fetch(path, { signal });
   if (!response.ok) throw new Error("Не удалось загрузить карточки");
   return response.json();
 }
@@ -21,4 +22,14 @@ export async function deleteCard(id: string): Promise<void> {
     method: "DELETE",
   });
   if (!response.ok) throw new Error("Не удалось удалить карточку");
+}
+
+export async function setCardCompletion(id: Card["id"], isDone: Card["isDone"]): Promise<Card> {
+  const response = await fetch(`/api/cards/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ isDone }),
+  });
+  if (!response.ok) throw new Error("Не удалось изменить отметку выполнения");
+  return response.json();
 }
