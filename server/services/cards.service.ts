@@ -44,3 +44,11 @@ export async function deleteCard(id: Card["id"]): Promise<Card | undefined> {
   const [removed] = cards.splice(index, 1);
   return removed;
 }
+
+export async function setCardCompletion(id: Card["id"], isDone: Card["isDone"]): Promise<Card | undefined> {
+  const card = cards.find(card => card.id === id);
+  if (!card) return undefined;
+
+  card.isDone = isDone;
+  return card;
+}
