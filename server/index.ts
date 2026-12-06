@@ -1,10 +1,12 @@
 import express, { type ErrorRequestHandler } from "express";
+import { authRouter } from "./routes/auth.routes.ts";
 import { cardsRouter } from "./routes/cards.routes.ts";
 
 const app = express();
 
 const PORT = 3001;
 
+app.use("/auth", authRouter);
 app.use("/cards", cardsRouter);
 
 app.use((req, res) => {
