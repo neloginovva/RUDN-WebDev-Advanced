@@ -1,3 +1,4 @@
+import cookieParser from "cookie-parser";
 import express, { type ErrorRequestHandler } from "express";
 import { authRouter } from "./routes/auth.routes.ts";
 import { cardsRouter } from "./routes/cards.routes.ts";
@@ -6,6 +7,7 @@ const app = express();
 
 const PORT = 3001;
 
+app.use(cookieParser());
 app.use("/auth", authRouter);
 app.use("/cards", cardsRouter);
 
