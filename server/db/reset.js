@@ -1,29 +1,25 @@
-import { spawnSync } from "node:child_process";
+import { readFile } from "node:fs/promises";
+import { pool } from "./pool.ts";
 
-const connectionString = process.env.DATABASE_URL;
-if (!connectionString) {
-  console.error("Укажи DATABASE_URL в server/.env");
-  process.exit(1);
+try {
+  const schema = await readFile(new URL("./schema.sql", import.meta.url), "utf8");
+  const seed = await readFile(new URL("./seed.sql", import.meta.url), "utf8");
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+    await client.query(schema);
+    await client.query(seed);
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+} catch (error) {
+  console.error("Не удалось сбросить учебную базу.", error.code ?? "");
+  process.exitCode = 1;
+} finally {
+  await pool.end();
 }
-
-const database = new URL(connectionString);
-const result = spawnSync(process.env.PSQL_PATH || "psql", [
-  "-X", "-v", "ON_ERROR_STOP=1", "--single-transaction",
-  "-f", "db/schema.sql", "-f", "db/seed.sql"
-], {
-  env: {
-    ...process.env,
-    PGHOST: database.hostname,
-    PGPORT: database.port || "5432",
-    PGDATABASE: decodeURIComponent(database.pathname.slice(1)),
-    PGUSER: decodeURIComponent(database.username),
-    PGPASSWORD: decodeURIComponent(database.password),
-    PGCLIENTENCODING: "UTF8"
-  },
-  stdio: "inherit"
-});
-
-if (result.error) {
-  console.error("Не удалось запустить psql. Проверь PATH или PSQL_PATH в server/.env.");
-}
-process.exitCode = result.status ?? 1;
